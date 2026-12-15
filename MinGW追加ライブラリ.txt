@@ -1,0 +1,74 @@
+ポータブル版MinGW（WinLibsやMSYS2のzip展開版、MinGW-w64など）に
+ zlib (-lz) と OpenSSL (-lssl, -lcrypto) を手動で追加するには、
+ 対応するアーキテクチャのビルド済みバイナリ（ヘッダとライブラリファイル）を取得し、
+ MinGWのディレクトリ内の所定のフォルダにコピーするのが最も確実です。
+ゼロからソースコードをビルドすると環境構築の手間が大きいため、
+MSYS2のリポジトリからビルド済みパッケージ（.pkg.tar.zst）をダウンロードして
+中身を抽出・配置する方法を選びます。
+
+1. 事前確認：お使いのMinGWの仕様を調べる
+
+ライブラリはコンパイラの「ビット数」と「Cランタイム（CRT）」が一致していないと
+リンクエラーになります。コマンドプロンプトで以下を実行し、
+ターゲットを確認してください。
+bash
+gcc -v
+コードは注意してご使用ください。
+出力の Target: の行を確認します（例：x86_64-w64-mingw32 なら64bit版）。
+また、ファイル名に ucrt とあればUCRT版、msvcrt とあればMSVCRT版です/
+（最近のWinLibsなどはUCRT版が主流です）。
+
+2. ビルド済みパッケージの入手と配置手順
+
+
+ステップA：パッケージのダウンロード
+
+MSYS2 Packages にアクセスし、ご自身の環境（UCRT64 または MINGW64）に合う
+以下の2つのパッケージを検索してダウンロードします（拡張子は .pkg.tar.zst）。
+• UCRT64環境の場合：
+	• mingw-w64-ucrt-x86_64-zlib
+	• mingw-w64-ucrt-x86_64-openssl
+• MINGW64 (MSVCRT) 環境の場合：
+	• mingw-w64-x86_64-zlib
+	• mingw-w64-x86_64-openssl
+※32bit環境の場合は x86_64 を i686 に読み替えてください。
+
+ステップB：アーカイブの解凍
+
+ダウンロードした .pkg.tar.zst ファイルを、7-Zip（Zstandard対応版）や
+Windows 11標準のエクスプローラー（または tar -xf ファイル名 コマンド）で解凍します。
+解凍すると、中に ucrt64（または mingw64）というフォルダがあり、
+その中に bin, include, lib フォルダが入っています。
+
+ステップC：ポータブルMinGWへのコピー
+
+解凍して出てきたフォルダの中身を、お使いのポータブルMinGWの対応するフォルダへ
+上書きコピーします。
+
+解凍元のフォルダ	コピー先（ポータブルMinGW側）	主な中身（例）
+include/	<MinGWルート>/include/	zlib.h, openssl/*.h
+lib/	<MinGWルート>/lib/	libz.a, libssl.a, libcrypto.a（または .dll.a）
+bin/	<MinGWルート>/bin/	zlib1.dll, libssl-3-x64.dll, libcrypto-3-x64.dll
+
+※<MinGWルート> は、中に bin/gcc.exe が入っている親フォルダを指します。
+環境によっては <MinGWルート>/x86_64-w64-mingw32/ の中に 
+include と lib がある場合もあります。
+
+3. 動作確認とコンパイル時の注意点
+
+配置が終わったら、テスト用のコードで -lz -lssl -lcrypto が通るか確認します。
+bash
+gcc test.c -o test.exe -lssl -lcrypto -lz
+
+リンク順序の注意：
+GCCではライブラリの依存関係により、右側に依存される側を書く必要があります。
+OpenSSL は内部で zlib や Windowsのソケットライブラリを使うことがあるため、
+通常は以下の順番で指定します。
+-lssl -lcrypto -lz -lws2_32 -lcrypt32
+実行時の注意（動的リンクの場合）：
+上記のステップCで bin/ にコピーした .dll ファイルは、
+コンパイルした test.exe を実行するときに必要になります。
+ポータブルMinGWの bin フォルダに環境変数 PATH が通っていない環境で
+ test.exe を動かす場合は、.exe と同じフォルダに
+ それらの .dll を一緒に入れておいてください。
+

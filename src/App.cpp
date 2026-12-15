@@ -151,9 +151,71 @@ std::shared_ptr<SceneObject> App::makeRobotJoint(
     return node;
 }
 //----------------------
+void App::buildRobot(
+    Robot& robot,
+    std::shared_ptr<SceneObject> parent,
+    glm::vec3 position)
+{
+    const float base_x = 0.050f;
+    const float base_y = 0.030f;
+    const float link1_len = 0.050f;
+
+    auto bodyJointNode = makeJoint(parent, position, 0, {0,0,1});
+    auto bodyArrowNode = makeLink(bodyJointNode, &arrow, {0.05f,0,0}, {0.8f,0.2f,0});
+    auto arrowTransform = bodyArrowNode->transform;
+    arrowTransform = glm::rotate(arrowTransform, glm::radians(90.0f), glm::vec3(1,0,0));
+    arrowTransform = glm::rotate(arrowTransform, glm::radians(180.0f), glm::vec3(0,0,1));
+    arrowTransform = glm::rotate(arrowTransform, glm::radians(10.0f), glm::vec3(0,1,0));
+    bodyArrowNode->transform = arrowTransform;
+
+    auto j10 = makeJoint(bodyJointNode, {base_x,base_y,0}, 90, {0,0,1});
+    auto j11 = makeJoint(j10, {0,0,0}, -30, {0,0,1});
+    robot.addJoint(j11, {0,0,1});
+    auto j12 = makeJoint(j11, {0,0,0}, -45, {0,1,0});
+    robot.addJoint(j12, {0,1,0});
+    auto j13 = makeJoint(j12, {link1_len,0,0}, 120, {0,1,0});
+    robot.addJoint(j13, {0,1,0});
+
+    auto j20 = makeJoint(bodyJointNode, {-base_x,base_y,0}, 90, {0,0,1});
+    auto j21 = makeJoint(j20, {0,0,0}, 10, {0,0,1});
+    robot.addJoint(j21, {0,0,1});
+    auto j22 = makeJoint(j21, {0,0,0}, -45, {0,1,0});
+    robot.addJoint(j22, {0,1,0});
+    auto j23 = makeJoint(j22, {link1_len,0,0}, 120, {0,1,0});
+    robot.addJoint(j23, {0,1,0});
+
+    auto j30 = makeJoint(bodyJointNode, {-base_x,-base_y,0}, -90, {0,0,1});
+    auto j31 = makeJoint(j30, {0,0,0}, 0, {0,0,1});
+    robot.addJoint(j31, {0,0,1});
+    auto j32 = makeJoint(j31, {0,0,0}, 0, {0,1,0});
+    robot.addJoint(j32, {0,1,0});
+    auto j33 = makeJoint(j32, {link1_len,0,0}, 90, {0,1,0});
+    robot.addJoint(j33, {0,1,0});
+
+    auto j40 = makeJoint(bodyJointNode, {base_x,-base_y,0}, -90, {0,0,1});
+    auto j41 = makeJoint(j40, {0,0,0}, 0, {0,0,1});
+    robot.addJoint(j41, {0,0,1});
+    auto j42 = makeJoint(j41, {0,0,0}, 0, {0,1,0});
+    robot.addJoint(j42, {0,1,0});
+    auto j43 = makeJoint(j42, {link1_len,0,0}, 90, {0,1,0});
+    robot.addJoint(j43, {0,1,0});
+
+    auto bodyNode = makeLink(bodyJointNode, &body, {0,0,0}, {0,0.5f,0});
+    bodyNode->mode = GL_LINES;
+
+    makeLink(j12, &link2, {0,0,0}, {0,0.5f,0});
+    makeLink(j13, &link2, {0,0,0}, {0,0,0.5f});
+    makeLink(j22, &link2, {0,0,0}, {0,0.5f,0});
+    makeLink(j23, &link2, {0,0,0}, {0,0,0.5f});
+    makeLink(j32, &link2, {0,0,0}, {0,0.5f,0});
+    makeLink(j33, &link2, {0,0,0}, {0,0,0.5f});
+    makeLink(j42, &link2, {0,0,0}, {0,0.5f,0});
+    makeLink(j43, &link2, {0,0,0}, {0,0,0.5f});
+}
+
 void App::modelling()
 {
-    //モデリング処理．事前に生成しておく．
+    // 共有モデルとシーンのルートを一度だけ作る。
     axis3 = ModelBuilder::create3Axis(2);
     xAxis = ModelBuilder::createXAxis(0.02);
     yAxis = ModelBuilder::createYAxis(0.02);
@@ -162,96 +224,17 @@ void App::modelling()
     cyl = ModelBuilder::createCylinder(0.5f,0.5f,8);
     ground = ModelBuilder::createBox(0.2f,0.2f,0.01f);
     arrow = ModelBuilder::loadSTL("assets/arrow.stl",0.0005);
-
-    //ジョイント（骨）設定
-    float base_x=0.050;//脚付け根 x
-    float base_y=0.030;//脚付け根 y
-    float link1_len=0.050;
-    float link2_len=0.050;
-    float height=0.050;//初期胴体高さ
-    //link1 = ModelBuilder::createBox(link1_len,5.0f,10.0f);
     link1 = ModelBuilder::loadSTL("assets/link02.stl",0.001);
-    //link2 = ModelBuilder::createBox(link2_len,5.0f,10.0f);
     link2 = ModelBuilder::loadSTL("assets/link02.stl",0.001);
-    body = ModelBuilder::createBox(base_x*2,base_y*2,0.010f);
+    body = ModelBuilder::createBox(0.100f,0.060f,0.010f);
 
     root = std::make_shared<SceneObject>();
 
+    auto groundNode = makeLink(root, &ground, {0,0,0}, {0,0,0});
+    groundNode->mode = GL_LINES;
 
-    auto  BodyJntNode = makeJoint(root, {0.0,0.0,height}, 0, {0,0,1});
-    auto BodyArrowNode = makeLink(BodyJntNode, &arrow, {0.05,0,0.0}, {0.8,0.2,0});//胴体の向き矢印
-    auto M = BodyArrowNode->transform;
-    M = glm::rotate(M, glm::radians(90.0f), glm::vec3(1,0,0));//矢印の向き調整
-    M = glm::rotate(M, glm::radians(180.0f), glm::vec3(0,0,1));//矢印の向き調整
-    float arrow_theta = 10.0f;//矢印の傾き
-    M = glm::rotate(M, glm::radians(arrow_theta), glm::vec3(0,1,0));//矢印の向き調整
-    BodyArrowNode->transform = M;
-
-    auto j10 = makeJoint(BodyJntNode,{base_x,base_y,0},90,{0,0,1});//付け根ダミージョイント
-    auto j11 = makeJoint(j10,{0.0,0.0,0},-30,{0,0,1});
-    robot1.addJoint(j11,{0,0,1});
-
-    auto j12 = makeJoint(j11,{0,0,0},-45,{0,1,0});
-    robot1.addJoint(j12,{0,1,0});
-
-    auto j13 = makeJoint(j12,{link1_len,0,0},120,{0,1,0});
-    robot1.addJoint(j13,{0,1,0});
-
-    auto j20 = makeJoint(BodyJntNode,{-base_x,base_y,0},90,{0,0,1});//付け根ダミージョイント
-    auto j21 = makeJoint(j20,{0.0,0.0,0},10,{0,0,1});
-    robot1.addJoint(j21,{0,0,1});
-
-    auto j22 = makeJoint(j21,{0,0,0},-45,{0,1,0});
-    robot1.addJoint(j22,{0,1,0});
-
-    auto j23 = makeJoint(j22,{link1_len,0,0},120,{0,1,0});
-    robot1.addJoint(j23,{0,1,0});
-
-
-    auto j30 = makeJoint(BodyJntNode,{-base_x,-base_y,0},-90,{0,0,1});//付け根ダミージョイント
-    auto j31 = makeJoint(j30,{-0,0,0},0,{0,0,1});
-    robot1.addJoint(j31,{0,0,1});
-
-    auto j32 = makeJoint(j31,{0,0,0},0,{0,1,0});
-    robot1.addJoint(j32,{0,1,0});
-
-    auto j33 = makeJoint(j32,{link1_len,0,0},90,{0,1,0});
-    robot1.addJoint(j33,{0,1,0});
-
-    auto j40 = makeJoint(BodyJntNode,{base_x,-base_y,0},-90,{0,0,1});//付け根ダミージョイント
-    auto j41 = makeJoint(j40,{-0,0,0},0,{0,0,1});
-    robot1.addJoint(j41,{0,0,1});
-
-    auto j42 = makeJoint(j41,{0,0,0},0,{0,1,0});
-    robot1.addJoint(j42,{0,1,0});
-
-    auto j43 = makeJoint(j42,{link1_len,0,0},90,{0,1,0});
-    robot1.addJoint(j43,{0,1,0});
-
-
-    //リンク（肉）の設定
-    auto GndNode = makeLink(root, &ground, {0,0,0}, {0,0,0});
-    GndNode->mode = GL_LINES;
-    auto BodyNode = makeLink(BodyJntNode, &body, {0,0,0}, {0,0.5,0});
-    BodyNode->mode  = GL_LINES;
-
-    //auto link11 = makeLink(j12, &link1, {link1_len*0.5,0,0}, {0,0.5,0});
-    auto link11 = makeLink(j12, &link2, {0,0,0}, {0,0.5,0});
-    auto link12 = makeLink(j13, &link2, {0,0,0}, {0,0,0.5});
-
-    //auto link21 = makeLink(j22, &link1, {link1_len*0.5,0,0}, {0,0.5,0});
-    auto link21 = makeLink(j22, &link2, {0,0,0}, {0,0.5,0});
-    auto link22 = makeLink(j23, &link2, {0,0,0}, {0,0,0.5});
-
-    //auto link31 = makeLink(j32, &link1, {link1_len*0.5,0,0}, {0,0.5,0});
-    auto link31 = makeLink(j32, &link2, {0,0,0}, {0,0.5,0});
-    auto link32 = makeLink(j33, &link2, {0,0,0}, {0,0,0.5});
-
-    //auto link41 = makeLink(j42, &link1, {link1_len*0.5,0,0}, {0,0.5,0});
-    auto link41 = makeLink(j42, &link2, {0,0,0}, {0,0.5,0});
-    auto link42 = makeLink(j43, &link2, {0,0,0}, {0,0,0.5});
-
-
+    // ロボット固有の階層を作る。positionを変えれば配置も変えられる。
+    buildRobot(robot1, root, {0,0,0.050f});
 }
 //----------------------
 void App::update(float t)

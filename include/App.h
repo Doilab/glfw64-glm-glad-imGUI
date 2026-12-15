@@ -57,6 +57,10 @@ private:
 
     // --- リンクとジョイント操作 ---  
     void modelling();
+    void buildRobot(
+        Robot& robot,
+        std::shared_ptr<SceneObject> parent,
+        glm::vec3 position);
     void AttachAxis(std::shared_ptr<SceneObject> obj);
     std::shared_ptr<SceneObject> makeJoint(
         std::shared_ptr<SceneObject> parent,
