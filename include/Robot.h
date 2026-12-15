@@ -12,6 +12,7 @@
 
 #include "SceneObject.h"
 
+//ロボット状態．位置姿勢とjsonインターフェース
 struct RobotState
 {
     int id = 0;
@@ -104,6 +105,7 @@ struct RobotState
 
 };
 
+//ロボット関節
 struct RobotJoint
 {
     std::shared_ptr<SceneObject> node;
@@ -111,6 +113,7 @@ struct RobotJoint
     glm::mat4 baseTransform;
 };
 
+//ロボットクラス．状態（位置姿勢とjson）とジョイントを持つ．
 class Robot
 {
 public:
@@ -119,11 +122,13 @@ public:
 
     std::vector<RobotJoint> joints;
 
+    //コンストラクタ
     Robot(int jointNum = 12)
     {
         state.joint.resize(jointNum,0.0f);
     }
     
+    //ジョイント追加
     void addJoint(std::shared_ptr<SceneObject> node,
                   glm::vec3 axis)
     {
@@ -135,6 +140,7 @@ public:
         joints.push_back(j);
     }
 
+    //???
     void update()
     {
         for(size_t i=0;i<joints.size();i++)
@@ -147,6 +153,7 @@ public:
         }
     }
     
+    //位置姿勢のセット
     void setPose(glm::vec3 p, glm::quat q)
     {
         state.position = p;

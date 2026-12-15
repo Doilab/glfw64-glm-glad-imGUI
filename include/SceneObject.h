@@ -9,6 +9,7 @@
 #include "Model.h"
 #include "Renderer.h"
 
+//シーンオブジェクト．階層構造を持つ．
 class SceneObject
 {
 public:

@@ -7,6 +7,7 @@
 #include <vector>
 #include "Model.h"
 
+//レンダリング．シェーダーを設定してモデルのファセットとエッジを描画する．
 class Renderer
 {
 private:

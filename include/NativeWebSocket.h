@@ -1,4 +1,5 @@
 #ifndef __EMSCRIPTEN__
+//WebSocket++を使ったWebSocketのネイティブ実装．
 
 #define ASIO_STANDALONE
 #define _WEBSOCKETPP_CPP11_STL_
