@@ -156,6 +156,7 @@ void App::buildRobot(
     std::shared_ptr<SceneObject> parent,
     glm::vec3 position)
 {
+    //サンプルのロボット生成
     const float base_x = 0.050f;
     const float base_y = 0.030f;
     const float link1_len = 0.050f;
@@ -212,10 +213,11 @@ void App::buildRobot(
     makeLink(j42, &link2, {0,0,0}, {0,0.5f,0});
     makeLink(j43, &link2, {0,0,0}, {0,0,0.5f});
 }
-
+//------------------------------
 void App::modelling()
 {
     // 共有モデルとシーンのルートを一度だけ作る。
+    //共有モデル
     axis3 = ModelBuilder::create3Axis(2);
     xAxis = ModelBuilder::createXAxis(0.02);
     yAxis = ModelBuilder::createYAxis(0.02);
@@ -228,6 +230,7 @@ void App::modelling()
     link2 = ModelBuilder::loadSTL("assets/link02.stl",0.001);
     body = ModelBuilder::createBox(0.100f,0.060f,0.010f);
 
+    //シーンのルート
     root = std::make_shared<SceneObject>();
 
     auto groundNode = makeLink(root, &ground, {0,0,0}, {0,0,0});
@@ -235,6 +238,9 @@ void App::modelling()
 
     // ロボット固有の階層を作る。positionを変えれば配置も変えられる。
     buildRobot(robot1, root, {0,0,0.050f});
+
+    // ロボット固有の階層を作る。positionを変えれば配置も変えられる。
+    buildRobot(robot2, root, {0.2f,0,0.050f});
 }
 //----------------------
 void App::update(float t)
@@ -253,6 +259,7 @@ void App::update(float t)
         glm::radians(10.0f)*sin(omega*t);
 
     robot1.update();
+    robot2.update();
 }
 
 //----------------------

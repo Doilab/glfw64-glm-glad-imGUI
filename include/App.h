@@ -39,6 +39,7 @@ private:
     Model arrow;
 
     Robot robot1;//ロボットクラス
+    Robot robot2;//ロボットクラス
 
     std::shared_ptr<SceneObject> root;
 
