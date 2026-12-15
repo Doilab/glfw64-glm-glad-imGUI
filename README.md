@@ -151,3 +151,6 @@ App.cppに全体の流れがあるので参照する．
 
 
 ---
+## Branches
+- main --> release branch
+- dev --> develop branch
