@@ -1,11 +1,13 @@
 #include "SceneObject.h"
 #include "Renderer.h"
 
+//子オブジェクトの追加
 void SceneObject::addChild(std::shared_ptr<SceneObject> child)
 {
     children.push_back(child);
 }
 
+//シーンオブジェクトの描画．再帰的に．
 void SceneObject::draw(Renderer& renderer,
                        const glm::mat4& parent)
 {

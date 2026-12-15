@@ -394,6 +394,7 @@ void App::mainLoop()
     
     //update(time);//関節角レベルでのアニメーション
     robot1.update();//ロボットの状態を更新（関節角→姿勢変換）
+    robot2.update();//ロボットの状態を更新（関節角→姿勢変換）
 
     //SceneObject（階層構造あり）描画
     root->draw(renderer, model2);
